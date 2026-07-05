@@ -1,0 +1,40 @@
+# --- Secrets / environment ---
+.env
+src/app/etc/env.php
+src/auth.json
+
+# --- Composer dependencies (reproducible via `composer install`) ---
+src/vendor/
+
+# --- Generated/compiled code (rebuilt automatically at runtime or via bin/magento) ---
+src/generated/*
+!src/generated/.htaccess
+
+# --- Runtime data: cache, logs, sessions, reports, composer home ---
+src/var/*
+!src/var/.htaccess
+
+# --- Deployed static content (rebuilt via static.php / setup:static-content:deploy) ---
+src/pub/static/*
+!src/pub/static/.htaccess
+
+# --- Media uploads & generated image cache (rebuilt via sampledata:deploy or re-upload) ---
+src/pub/media/*
+!src/pub/media/.htaccess
+
+# --- Node dependencies ---
+src/node_modules/
+node_modules/
+
+# --- PHP/JS tooling caches ---
+src/.phpunit.result.cache
+src/.php-cs-fixer.cache
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Claude Code local settings ---
+.claude/settings.local.json

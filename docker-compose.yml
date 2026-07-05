@@ -1,0 +1,94 @@
+services:
+  php-fpm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PHP_VERSION: ${PHP_VERSION}
+    container_name: mageos-php-fpm
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      - db
+      - redis
+      - opensearch
+    networks:
+      - mageos
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: mageos-nginx
+    ports:
+      - "${MAGEOS_PORT}:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php-fpm
+    networks:
+      - mageos
+
+  db:
+    image: mariadb:10.6
+    container_name: mageos-db
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - mageos
+
+  redis:
+    image: redis:7-alpine
+    container_name: mageos-redis
+    volumes:
+      - redis-data:/data
+    networks:
+      - mageos
+
+  opensearch:
+    image: opensearchproject/opensearch:2
+    container_name: mageos-opensearch
+    environment:
+      - discovery.type=single-node
+      - plugins.security.disabled=true
+      - "OPENSEARCH_JAVA_OPTS=${OPENSEARCH_JAVA_OPTS}"
+      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    ports:
+      - "9200:9200"
+    networks:
+      - mageos
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: mageos-mailhog
+    ports:
+      - "8025:8025"
+    networks:
+      - mageos
+
+  node:
+    image: node:20-alpine
+    container_name: mageos-node
+    working_dir: /var/www/html
+    volumes:
+      - ./src:/var/www/html
+    entrypoint: ["tail", "-f", "/dev/null"]
+    networks:
+      - mageos
+
+networks:
+  mageos:
+    driver: bridge
+
+volumes:
+  db-data:
+  redis-data:
+  opensearch-data:
